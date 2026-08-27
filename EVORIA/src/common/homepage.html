@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evoria — Event Management, Done Right</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:      #10181F;
+    --paper-2:    #161F27;
+    --card:       #1C2730;
+    --ink:        #F4F0E8;
+    --ink-dim:    #ABB4BD;
+    --navy:       #0B1119;
+    --navy-2:     #141E28;
+    --gold:       #DDB47E;
+    --gold-deep:  #CDA06B;
+    --white:      #FFFFFF;
+    --line:       rgba(244,240,232,0.14);
+    --line-lt:    rgba(255,255,255,0.18);
+    --radius:     4px;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    font-weight:400;
+    line-height:1.65;
+    overflow-x:hidden;
+  }
+  a{ color:inherit; text-decoration:none; }
+  img{ max-width:100%; display:block; }
+
+  .eyebrow{
+    font-family:'Inter', sans-serif;
+    font-size:0.76rem;
+    font-weight:600;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+  }
+  .eyebrow.on-dark{ color:var(--gold); }
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight:500; letter-spacing:-0.01em; color:var(--ink); }
+  .italic{ font-style:italic; font-weight:400; }
+
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--gold-deep);
+    outline-offset:3px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+
+  /* ================= NAV ================= */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 5%;
+    background:rgba(22,34,47,0.0);
+    transition:background 0.3s ease, box-shadow 0.3s ease, padding 0.3s ease;
+  }
+  header.scrolled{
+    background:rgba(11,17,25,0.95);
+    backdrop-filter:blur(10px);
+    box-shadow:0 1px 0 rgba(255,255,255,0.08);
+    padding:14px 5%;
+  }
+  .logo{
+    font-family:'Fraunces', serif; font-size:1.5rem; font-weight:600;
+    color:var(--white);
+    transition:color 0.3s ease;
+  }
+  header.scrolled .logo{ color:var(--white); }
+  .logo span{ color:var(--gold); font-style:italic; font-weight:400; }
+  .nav-links{ display:flex; align-items:center; gap:36px; }
+  nav ul{ list-style:none; display:flex; gap:32px; }
+  nav ul li a{
+    font-size:0.9rem; color:rgba(255,255,255,0.82); transition:color 0.3s ease;
+  }
+  header.scrolled nav ul li a{ color:rgba(255,255,255,0.72); }
+  nav ul li a:hover{ color:var(--white); }
+  header.scrolled nav ul li a:hover{ color:var(--white); }
+  .auth-buttons{ display:flex; gap:14px; align-items:center; }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:12px 26px;
+    font-family:'Inter', sans-serif; font-size:0.86rem; font-weight:600;
+    border-radius:var(--radius);
+    cursor:pointer; border:1px solid transparent;
+    transition:all 0.25s ease;
+    white-space:nowrap;
+  }
+  .btn-ghost-light{ color:var(--white); border-color:rgba(255,255,255,0.4); }
+  .btn-ghost-light:hover{ border-color:var(--white); background:rgba(255,255,255,0.08); }
+  header.scrolled .btn-ghost-light{ color:var(--ink); border-color:var(--line); }
+  header.scrolled .btn-ghost-light:hover{ border-color:var(--ink); background:rgba(22,34,47,0.05); }
+
+  .btn-ghost{ color:var(--ink); border-color:var(--line); }
+  .btn-ghost:hover{ border-color:var(--ink); background:rgba(22,34,47,0.04); }
+
+  .btn-gold{ background:var(--gold); color:var(--white); }
+  .btn-gold:hover{ background:var(--gold-deep); transform:translateY(-1px); }
+
+  .btn-navy{ background:var(--navy); color:var(--white); }
+  .btn-navy:hover{ background:var(--navy-2); transform:translateY(-1px); }
+
+  /* ================= HERO ================= */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; align-items:flex-end;
+    padding:0 5% 0;
+    overflow:hidden;
+  }
+  .hero-bg{
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(180deg, rgba(15,22,32,0.55) 0%, rgba(15,22,32,0.35) 40%, rgba(13,19,28,0.88) 100%),
+      url('https://images.unsplash.com/photo-1763231575952-98244918f99b?fm=jpg&q=80&w=2400&auto=format&fit=crop');
+    background-size:cover;
+    background-position:center 30%;
+  }
+  .hero-content{
+    position:relative; z-index:2;
+    padding:220px 0 90px;
+    max-width:760px;
+  }
+  .hero-kicker{ margin-bottom:20px; display:flex; align-items:center; gap:12px; }
+  .hero-kicker .rule{ width:40px; height:1px; background:var(--gold); }
+  .hero h1{
+    font-size:clamp(2.6rem, 5.4vw, 4.4rem);
+    line-height:1.08;
+    color:var(--white);
+    max-width:15ch;
+  }
+  .hero p.lede{
+    margin-top:24px; max-width:46ch;
+    font-size:1.12rem; color:rgba(255,255,255,0.86); font-weight:400;
+  }
+  .hero-actions{ display:flex; gap:16px; margin-top:38px; flex-wrap:wrap; }
+
+  /* ================= TRUST BAR ================= */
+  .trust-bar{
+    background:var(--navy);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .trust-grid{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    padding:44px 5%;
+  }
+  .trust-item{ padding:0 24px; border-left:1px solid rgba(255,255,255,0.08); }
+  .trust-item:first-child{ border-left:none; padding-left:0; }
+  .trust-num{ font-family:'Fraunces', serif; font-size:2rem; color:var(--white); font-weight:500; }
+  .trust-label{ margin-top:4px; font-size:0.85rem; color:rgba(255,255,255,0.72); }
+
+  /* ================= SECTION SHELL ================= */
+  section{ padding:120px 5%; position:relative; }
+  .section-head{ max-width:640px; margin-bottom:56px; }
+  .section-head .eyebrow{ margin-bottom:14px; display:block; }
+  .section-head h2{ font-size:clamp(2rem, 3.2vw, 2.7rem); }
+  .section-head p{ margin-top:16px; color:var(--ink-dim); font-size:1.02rem; max-width:52ch; }
+  .section-head.center{ margin-left:auto; margin-right:auto; text-align:center; }
+
+  /* ================= SERVICES (photo cards) ================= */
+  .services{ background:var(--navy); }
+  .service-grid{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:28px;
+  }
+  .service-card{
+    background:var(--navy-2);
+    border-radius:var(--radius);
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.08);
+    transition:transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .service-card:hover{ transform:translateY(-6px); box-shadow:0 20px 40px -20px rgba(255,255,255,0.12); }
+  .service-photo{ height:190px; overflow:hidden; position:relative; }
+  .service-photo img{ width:100%; height:100%; object-fit:cover; transition:transform 0.5s ease; }
+  .service-card:hover .service-photo img{ transform:scale(1.06); }
+  .service-body{ padding:24px 22px 28px; }
+  .service-tag{ font-family:'Inter', sans-serif; font-size:0.7rem; letter-spacing:0.1em; color:var(--gold); text-transform:uppercase; font-weight:600; }
+  .service-card h3{ font-size:1.3rem; margin:12px 0 8px; color:var(--white); }
+  .service-card p{ font-size:0.9rem; color:rgba(255,255,255,0.72); }
+
+  /* ================= PROCESS ================= */
+  .process{ background:var(--navy); color:var(--white); }
+  .process .section-head h2{ color:var(--white); }
+  .process .section-head p{ color:rgba(255,255,255,0.68); }
+  .process-list{ display:flex; flex-direction:column; }
+  .process-row{
+    display:grid; grid-template-columns:90px 1fr 140px;
+    gap:28px; align-items:center;
+    padding:32px 0;
+    border-bottom:1px solid var(--line-lt);
+  }
+  .process-row:last-child{ border-bottom:none; }
+  .process-row .step-num{ font-family:'Fraunces', serif; font-size:2.4rem; font-style:italic; color:var(--gold); font-weight:400; }
+  .process-row h3{ font-size:1.35rem; color:var(--white); font-weight:500; }
+  .process-row .desc{ color:rgba(255,255,255,0.68); font-size:0.94rem; margin-top:6px; max-width:50ch; }
+  .process-row .tag{
+    justify-self:end;
+    font-family:'Inter', sans-serif; font-size:0.72rem; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--gold); font-weight:600;
+    border:1px solid rgba(212,175,131,0.4); padding:7px 16px; border-radius:20px;
+  }
+
+  /* ================= GALLERY STRIP ================= */
+  .gallery{ background:var(--navy); padding-top:0; }
+  .gallery-grid{
+    display:grid; grid-template-columns:1.4fr 1fr 1fr; grid-template-rows:1fr 1fr; gap:16px;
+    height:520px;
+  }
+  .gallery-grid img{ width:100%; height:100%; object-fit:cover; border-radius:var(--radius); }
+  .g-a{ grid-row:1 / 3; }
+
+  /* ================= TESTIMONIALS ================= */
+  .testimonials{ background:var(--paper-2); }
+  .testi-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+  .testi-card{
+    background:var(--navy-2); border-radius:var(--radius); padding:32px 28px;
+    border:1px solid rgba(255,255,255,0.08);
+  }
+  .quote-mark{ font-family:'Fraunces', serif; font-size:2.6rem; color:var(--gold); line-height:1; font-style:italic; }
+  .testi-card p.quote{ margin-top:10px; font-size:1rem; color:rgba(255,255,255,0.9); line-height:1.6; }
+  .testi-person{ display:flex; align-items:center; gap:12px; margin-top:24px; }
+  .avatar{
+    width:42px; height:42px; border-radius:50%;
+    background:var(--navy); color:var(--white);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif; font-size:0.9rem; font-weight:500;
+    flex-shrink:0;
+  }
+  .testi-meta{ font-size:0.86rem; font-weight:600; color:var(--ink); }
+  .testi-meta span{ display:block; font-weight:400; color:var(--ink-dim); font-size:0.82rem; margin-top:1px; }
+
+  /* ================= FINAL CTA ================= */
+  .final-cta{
+    position:relative;
+    padding:150px 5%;
+    text-align:center;
+    overflow:hidden;
+  }
+  .final-cta-bg{
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(180deg, rgba(15,22,32,0.82), rgba(15,22,32,0.82)),
+      url('https://images.unsplash.com/photo-1760966362386-e1012dbc3657?fm=jpg&q=70&w=2000&auto=format&fit=crop');
+    background-size:cover; background-position:center;
+  }
+  .final-cta > *{ position:relative; z-index:2; }
+  .final-cta h2{ font-size:clamp(2.2rem,4.4vw,3.4rem); max-width:16ch; margin:0 auto 18px; color:var(--white); }
+  .final-cta p{ color:rgba(255,255,255,0.78); max-width:44ch; margin:0 auto 38px; font-size:1.05rem; }
+  .final-actions{ display:flex; justify-content:center; gap:16px; flex-wrap:wrap; }
+
+  /* ================= FOOTER ================= */
+  footer{ background:var(--navy); color:rgba(255,255,255,0.85); padding:60px 5% 34px; }
+  .footer-top{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:40px; padding-bottom:44px; border-bottom:1px solid var(--line-lt); }
+  .footer-col h4{ font-family:'Inter', sans-serif; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:16px; font-weight:600; }
+  .footer-col ul{ list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .footer-col ul li a{ font-size:0.9rem; color:rgba(255,255,255,0.65); transition:color 0.2s; }
+  .footer-col ul li a:hover{ color:var(--white); }
+  .footer-logo{ font-family:'Fraunces', serif; font-size:1.4rem; color:var(--white); margin-bottom:14px; }
+  .footer-logo span{ color:var(--gold); font-style:italic; }
+  .footer-bottom{ display:flex; justify-content:space-between; padding-top:26px; font-size:0.8rem; color:rgba(255,255,255,0.5); flex-wrap:wrap; gap:12px; }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width:980px){
+    .service-grid{ grid-template-columns:repeat(2,1fr); }
+    .testi-grid{ grid-template-columns:1fr; }
+    .trust-grid{ grid-template-columns:repeat(2,1fr); gap:28px 0; }
+    .trust-item:nth-child(3){ border-left:none; padding-left:0; }
+    .process-row{ grid-template-columns:56px 1fr; }
+    .process-row .tag{ grid-column:1 / -1; justify-self:start; margin-top:6px; }
+    .gallery-grid{ grid-template-columns:1fr 1fr; grid-template-rows:200px 200px 200px; height:auto; }
+    .g-a{ grid-row:auto; grid-column:1 / -1; }
+    .nav-links{ display:none; }
+  }
+  @media (max-width:560px){
+    .service-grid{ grid-template-columns:1fr; }
+    .trust-grid{ grid-template-columns:1fr; }
+    .trust-item{ border-left:none; padding-left:0; padding-bottom:20px; border-bottom:1px solid var(--line); }
+    header{ padding:18px 6%; }
+    header.scrolled{ padding:12px 6%; }
+    section{ padding:90px 6%; }
+    .gallery-grid{ grid-template-columns:1fr; grid-template-rows:220px 220px 220px 220px; }
+  }
+</style>
+</head>
+<body>
+
+<header id="siteHeader">
+  <a href="#top" class="logo">EVOR<span>i</span>A</a>
+  <div class="nav-links">
+    <nav>
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#process">How it works</a></li>
+        <li><a href="#stories">Stories</a></li>
+      </ul>
+    </nav>
+    <div class="auth-buttons">
+      <a href="../auth/login.html" class="btn btn-ghost-light">Log in</a>
+      <a href="../auth/signup.html" class="btn btn-gold">Sign up</a>
+    </div>
+  </div>
+</header>
+
+<section id="top" class="hero">
+  <div class="hero-bg" role="img" aria-label="Elegant ballroom set for a gala event"></div>
+  <div class="hero-content">
+    <div class="hero-kicker">
+      <span class="rule"></span>
+      <span class="eyebrow on-dark">Event management, done right</span>
+    </div>
+    <h1>Every detail, <span class="italic">handled.</span></h1>
+    <p class="lede">Evoria plans, produces, and runs the room — from a 40-guest engagement dinner to a 4,000-seat product launch. One dedicated producer, one timeline, nothing left to chance.</p>
+    <div class="hero-actions">
+      <a href="../auth/signup.html" class="btn btn-gold">Start planning</a>
+      <a href="../auth/login.html" class="btn btn-ghost-light">I already have an account</a>
+    </div>
+  </div>
+</section>
+
+<div class="trust-bar">
+  <div class="trust-grid">
+    <div class="trust-item">
+      <div class="trust-num">1,240+</div>
+      <div class="trust-label">Events produced since 2019</div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-num">98%</div>
+      <div class="trust-label">Clients who rebook with us</div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-num">6 yrs</div>
+      <div class="trust-label">Average vendor relationship</div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-num">3</div>
+      <div class="trust-label">Cities: Hyderabad, Mumbai, Bengaluru</div>
+    </div>
+  </div>
+</div>
+
+<section id="services" class="services">
+  <div class="section-head">
+    <span class="eyebrow">What we run</span>
+    <h2>Four disciplines, one production team.</h2>
+    <p>Every event gets the same rigor — a dedicated producer, a live run-of-show, and a vendor bench we've worked with for years.</p>
+  </div>
+  <div class="service-grid">
+    <div class="service-card">
+      <div class="service-photo">
+        <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?fm=jpg&q=70&w=900&auto=format&fit=crop" alt="Elegant wedding table setting with floral centerpiece">
+      </div>
+      <div class="service-body">
+        <span class="service-tag">Say I do</span>
+        <h3>Weddings</h3>
+        <p>From proposal to send-off — venue, styling, catering, and a day-of team that answers to no one but you.</p>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-photo">
+        <img src="https://images.unsplash.com/photo-1762968274962-20c12e6e8ecd?fm=jpg&q=70&w=900&auto=format&fit=crop" alt="Speaker presenting to an audience at a corporate conference">
+      </div>
+      <div class="service-body">
+        <span class="service-tag">Show up big</span>
+        <h3>Corporate</h3>
+        <p>Summits, offsites, and product launches built around your brand, your budget, and your board's expectations.</p>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-photo">
+        <img src="https://images.unsplash.com/photo-1760966362386-e1012dbc3657?fm=jpg&q=70&w=900&auto=format&fit=crop" alt="Crowd at a music festival watching a lit stage">
+      </div>
+      <div class="service-body">
+        <span class="service-tag">Bring the crowd</span>
+        <h3>Festivals & Concerts</h3>
+        <p>Multi-stage logistics, artist hospitality, and crowd flow for audiences from 500 to 50,000.</p>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-photo">
+        <img src="https://images.unsplash.com/photo-1758272134263-a658a0d94c2d?fm=jpg&q=70&w=900&auto=format&fit=crop" alt="Friends celebrating a birthday together at a rooftop party">
+      </div>
+      <div class="service-body">
+        <span class="service-tag">Make it personal</span>
+        <h3>Private Celebrations</h3>
+        <p>Milestone birthdays, anniversaries, and gatherings that deserve more than a caterer and a playlist.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process" class="process">
+  <div class="section-head">
+    <span class="eyebrow on-dark">How it works</span>
+    <h2>Your event, in four stages.</h2>
+    <p>We plan in the same order every time, so you always know what's next and who owns it.</p>
+  </div>
+  <div class="process-list">
+    <div class="process-row">
+      <div class="step-num">01</div>
+      <div>
+        <h3>Concept</h3>
+        <p class="desc">A working session to pin down scale, budget, and the one moment your guests should remember.</p>
+      </div>
+      <span class="tag">Week 1</span>
+    </div>
+    <div class="process-row">
+      <div class="step-num">02</div>
+      <div>
+        <h3>Design</h3>
+        <p class="desc">Venue, styling, and vendor selection, presented as a single moodboard and line-item budget.</p>
+      </div>
+      <span class="tag">Weeks 2–4</span>
+    </div>
+    <div class="process-row">
+      <div class="step-num">03</div>
+      <div>
+        <h3>Production</h3>
+        <p class="desc">Contracts, timelines, and a live run-of-show shared with every vendor on site.</p>
+      </div>
+      <span class="tag">Live</span>
+    </div>
+    <div class="process-row">
+      <div class="step-num">04</div>
+      <div>
+        <h3>The Event</h3>
+        <p class="desc">Your producer runs the floor cue by cue, so you're a guest at your own event.</p>
+      </div>
+      <span class="tag">Day of</span>
+    </div>
+  </div>
+</section>
+
+<section class="gallery">
+  <div class="section-head">
+    <span class="eyebrow">Recent work</span>
+    <h2>A few rooms we've run.</h2>
+  </div>
+  <div class="gallery-grid">
+    <img class="g-a" src="https://images.unsplash.com/photo-1763231575952-98244918f99b?fm=jpg&q=70&w=1200&auto=format&fit=crop" alt="Elegant ballroom set for a gala dinner">
+    <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?fm=jpg&q=70&w=800&auto=format&fit=crop" alt="Wedding table with floral centerpiece">
+    <img src="https://images.unsplash.com/photo-1762968274962-20c12e6e8ecd?fm=jpg&q=70&w=800&auto=format&fit=crop" alt="Speaker on stage at a corporate conference">
+    <img src="https://images.unsplash.com/photo-1758272134263-a658a0d94c2d?fm=jpg&q=70&w=800&auto=format&fit=crop" alt="Friends celebrating at a rooftop birthday party">
+    <img src="https://images.unsplash.com/photo-1760966362386-e1012dbc3657?fm=jpg&q=70&w=800&auto=format&fit=crop" alt="Crowd at a music festival under stage lights">
+  </div>
+</section>
+
+<section id="stories" class="testimonials">
+  <div class="section-head center" style="margin-left:auto;margin-right:auto;">
+    <span class="eyebrow">Stories</span>
+    <h2>Told by the people who trusted us with the day.</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="quote-mark">"</div>
+      <p class="quote">They handed us a run-of-show the week before our wedding, and it played out exactly like that on the day. Nobody in my family could believe it.</p>
+      <div class="testi-person">
+        <div class="avatar">MA</div>
+        <div class="testi-meta">Meera & Arjun<span>Wedding, 220 guests</span></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="quote-mark">"</div>
+      <p class="quote">Our product launch had eleven moving vendor teams. Evoria was the only reason none of us had to think about logistics that week.</p>
+      <div class="testi-person">
+        <div class="avatar">RN</div>
+        <div class="testi-meta">Rahul Nair<span>Head of Marketing, Nimbus</span></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="quote-mark">"</div>
+      <p class="quote">Festival crowd flow is unforgiving. Their team rebuilt our gate plan two weeks out and it worked better than the original.</p>
+      <div class="testi-person">
+        <div class="avatar">PC</div>
+        <div class="testi-meta">Priya Chandran<span>Festival Director</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta" id="signup">
+  <div class="final-cta-bg" role="img" aria-label="Crowd at a lit event"></div>
+  <span class="eyebrow on-dark">Get started</span>
+  <h2 style="margin-top:18px;">Tell us the date. We'll build the plan.</h2>
+  <p>Create an account to start a planning brief, or log back in to pick up where your producer left off.</p>
+  <div class="final-actions">
+    <a href="#" class="btn btn-gold">Create your account</a>
+    <a href="#login" class="btn btn-ghost-light" id="login">Log in instead</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-col" style="max-width:280px;">
+      <div class="footer-logo">EVOR<span>i</span>A</div>
+      <p style="font-size:0.9rem; color:rgba(255,255,255,0.65);">A production studio for weddings, corporate events, festivals, and private celebrations.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Our work</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Weddings</a></li>
+        <li><a href="#services">Corporate</a></li>
+        <li><a href="#services">Festivals</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <ul>
+        <li><a href="#login">Log in</a></li>
+        <li><a href="#signup">Sign up</a></li>
+        <li><a href="#">Contact support</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Evoria Events Pvt. Ltd.</span>
+    <span>Hyderabad · Mumbai · Bengaluru</span>
+  </div>
+</footer>
+
+<script src="homepage.js" defer></script>
+
+</body>
+</html>

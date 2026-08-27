@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVORIA — Payment & Digital Receipt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0B0A12;
+      --panel: #13111C;
+      --panel2: #191624;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --violet: #8B5CF6;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 32px 16px; }
+    .shell { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 24px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 800; color: #FFF; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .brand b { color: var(--amber); }
+    .back { color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .back:hover { color: #FFF; }
+    
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+    .layout { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; }
+    @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }
+    
+    .payment-card { display: flex; flex-direction: column; gap: 16px; }
+    .rail { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--violet); }
+    .method { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 14px; }
+    .method-icon { width: 42px; height: 42px; border-radius: 10px; background: rgba(139, 92, 246, 0.15); color: var(--violet); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    
+    button { width: 100%; padding: 14px; border-radius: 12px; border: none; background: linear-gradient(135deg, #6D28D9, var(--violet)); color: #FFF; font-weight: 700; font-size: 14.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
+    button:hover { opacity: 0.95; transform: translateY(-1px); }
+    
+    .summary dl { display: flex; flex-direction: column; gap: 12px; }
+    .summary .row { display: flex; justify-content: space-between; font-size: 13.5px; }
+    .summary dt { color: var(--muted); }
+    .summary dd { font-weight: 600; text-align: right; }
+    .summary dd.amount { font-size: 18px; font-weight: 800; color: var(--amber); }
+
+    /* Digital Receipt View */
+    .receipt-box { display: none; background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(139, 92, 246, 0.08)); border: 1px solid var(--emerald); border-radius: 20px; padding: 28px; flex-direction: column; gap: 16px; position: relative; overflow: hidden; }
+    .receipt-box.active { display: flex; }
+    .receipt-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed var(--line); padding-bottom: 16px; }
+    .badge-paid { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; }
+    .receipt-row { display: flex; justify-content: space-between; font-size: 13.5px; }
+    .receipt-row span { color: var(--muted); }
+    .receipt-row strong { color: #FFF; font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="user-dashboard.html"><b>●</b>EVORIA</a>
+      <a class="back" href="my-bookings.html"><i class="fa-solid fa-arrow-left"></i> Back to My Bookings</a>
+    </header>
+
+    <div id="pageHeader">
+      <p style="font-size:12px; font-weight:700; color:var(--violet); text-transform:uppercase;">Booking Confirmation</p>
+      <h1 style="font-size:28px; font-weight:800; margin-top:4px;" id="mainHeading">Record Mock Payment</h1>
+      <p style="font-size:13.5px; color:var(--muted); margin-top:4px;" id="subHeading">Simulated digital payment gateway. No real charges are made.</p>
+    </div>
+
+    <!-- PAYMENT FORM SECTION -->
+    <section class="layout" id="paymentSection">
+      <section class="payment-card card">
+        <div id="statusRail" class="rail">Mock Payment Ready</div>
+        <div class="method">
+          <div class="method-icon"><i class="fa-solid fa-credit-card"></i></div>
+          <div><strong>Mock Credit Card</strong><br><span style="font-size:12.5px; color:var(--muted);">Simulated securely inside EVORIA</span></div>
+        </div>
+        
+        <!-- Coupon Code Input -->
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="couponInput" placeholder="Enter coupon code (e.g. EVORIA20)" style="flex:1; padding:10px 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:#FFF; font-family:inherit; font-size:13px; outline:none; text-transform:uppercase;">
+          <button id="applyCouponBtn" type="button" style="width:auto; margin:0; padding:10px 16px; background:var(--violet); color:#FFF; font-weight:700; font-size:13px;">Apply</button>
+        </div>
+        <p id="couponMsg" style="font-size:12px; color:var(--amber); display:none;"></p>
+
+        <button id="payButton" type="button">Complete Mock Payment <i class="fa-solid fa-arrow-right"></i></button>
+        <p id="notice" style="font-size:12.5px; color:var(--rose); margin-top:4px;" role="alert"></p>
+      </section>
+
+      <aside class="summary card" aria-label="Booking summary">
+        <h2 style="font-size:18px; font-weight:800; margin-bottom:16px;">Booking Summary</h2>
+        <div id="summaryContent">Loading booking...</div>
+      </aside>
+    </section>
+
+    <!-- OFFICIAL RECEIPT SECTION (Replaces Payment Form upon completion) -->
+    <section class="receipt-box card" id="receiptBox">
+      <div class="receipt-header">
+        <div>
+          <span class="badge-paid"><i class="fa-solid fa-circle-check"></i> PAYMENT SUCCESSFUL</span>
+          <h2 style="font-size:22px; font-weight:800; margin-top:8px;">Official Digital Payment Receipt</h2>
+          <p style="font-size:12.5px; color:var(--muted);">Issued by EVORIA Live Events Platform</p>
+        </div>
+        <i class="fa-solid fa-receipt" style="font-size:42px; color:var(--emerald); opacity:0.6;"></i>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
+        <div class="receipt-row"><span>Payment ID:</span><strong id="receiptPaymentId">PAY-000000</strong></div>
+        <div class="receipt-row"><span>Transaction ID (UUID):</span><strong id="receiptTxnId">TXN-00000000</strong></div>
+        <div class="receipt-row"><span>Booking Reference:</span><strong id="receiptBookingId">#000</strong></div>
+        <div class="receipt-row"><span>Event Title:</span><strong id="receiptEventTitle" style="color:var(--amber);">EVORIA Event Pass</strong></div>
+        <div class="receipt-row"><span>Payment Method:</span><strong>MOCK CREDIT CARD</strong></div>
+        <div class="receipt-row"><span>Payment Date:</span><strong id="receiptDate">Just Now</strong></div>
+        <div class="receipt-row" style="border-top:1px dashed var(--line); padding-top:12px; margin-top:4px;">
+          <span style="font-size:16px; font-weight:800; color:#FFF;">Total Amount Paid:</span>
+          <strong style="font-size:22px; color:var(--emerald);" id="receiptAmount">₹89.00</strong>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:16px;">
+        <button type="button" onclick="window.print()" style="background:rgba(255,255,255,0.1); border:1px solid var(--line);"><i class="fa-solid fa-print"></i> Print Receipt</button>
+        <a href="my-bookings.html" style="text-decoration:none; flex:1;"><button type="button"><i class="fa-solid fa-ticket-simple"></i> View in My Bookings</button></a>
+      </div>
+    </section>
+  </main>
+
+  <script src="../config.js"></script>
+  <script src="mock-payment.js" defer></script>
+</body>
+</html>

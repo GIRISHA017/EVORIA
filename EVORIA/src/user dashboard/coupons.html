@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVORIA — Coupons</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-main: #0B0A12;
+      --bg-sidebar: #13111C;
+      --bg-card: rgba(23, 20, 33, 0.75);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --primary-light: #8B5CF6;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-main); color: var(--text-main); min-height: 100vh; }
+    .app-container { display: flex; min-height: 100vh; }
+    .sidebar { width: 270px; background: var(--bg-sidebar); border-right: 1px solid var(--border-card); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; padding: 24px 16px; }
+    .brand-logo { display: flex; align-items: center; gap: 10px; padding: 0 12px 24px; border-bottom: 1px solid var(--border-card); margin-bottom: 16px; text-decoration: none; }
+    .brand-logo .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); }
+    .brand-logo h1 { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 800; color: #FFF; }
+    .nav-menu { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-item:hover { color: #FFF; background: rgba(139, 92, 246, 0.1); }
+    .nav-item.active { color: #FFF; background: linear-gradient(135deg, #6D28D9, var(--primary-light)); }
+    .main-content { margin-left: 270px; flex: 1; padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .coupon-card { background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(109, 40, 217, 0.15)); border: 1px dashed var(--amber); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; position: relative; }
+    .btn-primary { padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary-light); color: #FFF; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .btn-primary:hover { opacity: 0.9; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--bg-sidebar); border: 1px solid var(--border-card); border-radius: 20px; max-width: 450px; width: 100%; padding: 28px; position: relative; }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: transparent; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <a href="user-dashboard.html" class="brand-logo"><span class="dot"></span><h1>EVOR<span>I</span>A</h1></a>
+      <nav class="nav-menu">
+        <a href="user-dashboard.html" class="nav-item"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="discover-events.html" class="nav-item"><i class="fa-solid fa-compass"></i> Discover Events</a>
+        <a href="my-bookings.html" class="nav-item"><i class="fa-solid fa-ticket-simple"></i> My Bookings</a>
+        <a href="wishlist.html" class="nav-item"><i class="fa-solid fa-heart"></i> Wishlist</a>
+        <a href="coupons.html" class="nav-item active"><i class="fa-solid fa-ticket"></i> Coupons</a>
+        <a href="notifications.html" class="nav-item"><i class="fa-solid fa-bell"></i> Notifications</a>
+        <a href="reviews.html" class="nav-item"><i class="fa-solid fa-star"></i> Reviews</a>
+        <a href="../auth/login.html" class="nav-item" style="margin-top:auto; color:#F43F5E;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="header-row">
+        <div>
+          <h2 style="font-size:28px; font-weight:800;">Active Rewards & Coupons</h2>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">Use coupon codes during checkout to get instant discounts on event tickets.</p>
+        </div>
+        <button type="button" class="btn-primary" id="openAddCouponBtn"><i class="fa-solid fa-plus"></i> Add New Coupon</button>
+      </div>
+
+      <div class="grid-3" id="couponsContainer">
+        <!-- Loaded dynamically from Database -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ADD COUPON MODAL -->
+  <div class="modal-overlay" id="couponModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeCouponModalBtn"><i class="fa-solid fa-xmark"></i></button>
+      <h3 style="font-size:20px; font-weight:800; margin-bottom:14px;">Create New Coupon</h3>
+      <form id="addCouponForm" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Coupon Code</label>
+          <input type="text" id="newCouponCode" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-card); background:rgba(0,0,0,0.3); color:#FFF; margin-top:4px; text-transform:uppercase;" placeholder="e.g. SUMMER25" required>
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Discount Percentage (%)</label>
+          <input type="number" id="newDiscount" min="1" max="100" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-card); background:rgba(0,0,0,0.3); color:#FFF; margin-top:4px;" placeholder="e.g. 25" required>
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Minimum Purchase Amount (₹)</label>
+          <input type="number" id="newMinAmount" min="0" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-card); background:rgba(0,0,0,0.3); color:#FFF; margin-top:4px;" placeholder="e.g. 50" required>
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top:8px; justify-content:center;">Save Coupon to Database</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="coupons.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVORIA — Admin System Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-main: #0B0A12;
+      --bg-sidebar: #13111C;
+      --bg-card: rgba(23, 20, 33, 0.75);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --primary: #7C3AED;
+      --primary-light: #8B5CF6;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+      --rose: #F43F5E;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-main); color: var(--text-main); min-height: 100vh; }
+    .app-container { display: flex; min-height: 100vh; width: 100%; }
+    
+    .sidebar { width: 270px; background: var(--bg-sidebar); border-right: 1px solid var(--border-card); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; padding: 24px 16px; }
+    .brand-logo { display: flex; align-items: center; gap: 10px; padding: 0 12px 24px; border-bottom: 1px solid var(--border-card); margin-bottom: 16px; text-decoration: none; }
+    .brand-logo .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 12px var(--rose); }
+    .brand-logo h1 { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 800; color: #FFF; }
+    .brand-logo span { color: var(--rose); }
+    .role-badge { font-size: 11px; font-weight: 800; text-transform: uppercase; background: rgba(244, 63, 94, 0.15); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.3); padding: 3px 8px; border-radius: 6px; margin-left: 8px; }
+    
+    .nav-menu { display: flex; flex-direction: column; gap: 4px; flex: 1; overflow-y: auto; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--radius-md); color: var(--text-muted); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+    .nav-item:hover { color: #FFF; background: rgba(139, 92, 246, 0.1); }
+    .nav-item.active { color: #FFF; background: linear-gradient(135deg, var(--primary), var(--primary-light)); }
+
+    .main-content { margin-left: 270px; width: calc(100% - 270px); flex: 1; padding: 32px; display: flex; flex-direction: column; gap: 28px; overflow-x: hidden; }
+    
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .metric-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+    .metric-val { font-size: 30px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+    
+    .table-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; }
+    th { background: rgba(0,0,0,0.3); padding: 14px 20px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.05em; border-bottom: 1px solid var(--border-card); }
+    td { padding: 16px 20px; border-bottom: 1px solid var(--border-card); vertical-align: middle; }
+    
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; display: inline-block; }
+    .badge-user { background: rgba(139, 92, 246, 0.15); color: var(--primary-light); border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-organizer { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-admin { background: rgba(244, 63, 94, 0.15); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.3); }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <a href="admin-dashboard.html" class="brand-logo"><span class="dot"></span><h1>EVOR<span>I</span>A</h1><span class="role-badge">ADMIN</span></a>
+      <nav class="nav-menu">
+        <a href="admin-dashboard.html" class="nav-item active"><i class="fa-solid fa-gauge-high"></i> Dashboard Overview</a>
+        <a href="admin-users.html" class="nav-item"><i class="fa-solid fa-users"></i> User Management</a>
+        <a href="admin-organizers.html" class="nav-item"><i class="fa-solid fa-user-tie"></i> Organizer Management</a>
+        <a href="admin-events.html" class="nav-item"><i class="fa-solid fa-calendar-days"></i> All Events</a>
+        <a href="admin-bookings.html" class="nav-item"><i class="fa-solid fa-ticket-simple"></i> All Bookings</a>
+        <a href="admin-payments.html" class="nav-item"><i class="fa-solid fa-credit-card"></i> Payment Management</a>
+        <a href="admin-coupons.html" class="nav-item"><i class="fa-solid fa-ticket"></i> Coupon Management</a>
+        <a href="admin-categories.html" class="nav-item"><i class="fa-solid fa-layer-group"></i> Category Management</a>
+        <a href="admin-venues.html" class="nav-item"><i class="fa-solid fa-building"></i> Venue Management</a>
+        <a href="admin-notifications.html" class="nav-item"><i class="fa-solid fa-bell"></i> Notifications</a>
+        <a href="admin-profile.html" class="nav-item"><i class="fa-solid fa-user-gear"></i> Admin Profile</a>
+        <a href="../auth/login.html" class="nav-item" style="margin-top:auto; color:var(--rose);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div>
+        <h2 style="font-size:28px; font-weight:800;" id="welcomeTitle">System Administration Portal ⚡</h2>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">Full platform control across all system users, events, venues, bookings, and payments.</p>
+      </div>
+
+      <!-- SYSTEM STATS GRID -->
+      <div class="grid-4">
+        <div class="metric-card">
+          <div style="font-size:13px; color:var(--text-muted); font-weight:700;"><i class="fa-solid fa-users" style="color:var(--primary-light);"></i> Total System Users</div>
+          <div class="metric-val" id="metricTotalUsers">0</div>
+        </div>
+
+        <div class="metric-card">
+          <div style="font-size:13px; color:var(--text-muted); font-weight:700;"><i class="fa-solid fa-user-tie" style="color:var(--amber);"></i> Event Organizers</div>
+          <div class="metric-val" id="metricTotalOrganizers">0</div>
+        </div>
+
+        <div class="metric-card">
+          <div style="font-size:13px; color:var(--text-muted); font-weight:700;"><i class="fa-solid fa-calendar-days" style="color:var(--emerald);"></i> Total Live Events</div>
+          <div class="metric-val" id="metricTotalEvents">0</div>
+        </div>
+
+        <div class="metric-card">
+          <div style="font-size:13px; color:var(--text-muted); font-weight:700;"><i class="fa-solid fa-vault" style="color:var(--rose);"></i> Platform Revenue</div>
+          <div class="metric-val" style="color:var(--emerald);" id="metricTotalRevenue">₹0</div>
+        </div>
+      </div>
+
+      <!-- RECENT USERS TABLE -->
+      <div class="table-card">
+        <div style="padding:18px 20px; border-bottom:1px solid var(--border-card); display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="font-size:16px; font-weight:800;"><i class="fa-solid fa-users-gear" style="color:var(--primary-light);"></i> Registered Users Overview</h3>
+          <a href="admin-users.html" style="font-size:13px; font-weight:700; color:var(--primary-light); text-decoration:none;">View All Users <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Full Name</th>
+              <th>Email Address</th>
+              <th>Phone</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody id="usersOverviewTable">
+            <tr><td colspan="5" style="text-align:center; padding:32px; color:var(--text-muted);">Loading system users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="admin-dashboard.js" defer></script>
+</body>
+</html>

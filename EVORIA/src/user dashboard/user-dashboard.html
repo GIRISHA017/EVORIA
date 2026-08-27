@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVORIA — User Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-main: #0B0A12;
+      --bg-sidebar: #13111C;
+      --bg-card: rgba(23, 20, 33, 0.75);
+      --bg-card-hover: rgba(30, 26, 44, 0.9);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-sub: #CBD5E1;
+      --primary: #6D28D9;
+      --primary-light: #8B5CF6;
+      --primary-glow: rgba(139, 92, 246, 0.35);
+      --amber: #F59E0B;
+      --cyan: #06B6D4;
+      --emerald: #10B981;
+      --rose: #F43F5E;
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-main: #F1F5F9;
+      --bg-sidebar: #FFFFFF;
+      --bg-card: rgba(255, 255, 255, 0.85);
+      --bg-card-hover: #FFFFFF;
+      --border-card: rgba(0, 0, 0, 0.08);
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-sub: #334155;
+      --primary: #7C3AED;
+      --primary-light: #8B5CF6;
+      --primary-glow: rgba(124, 58, 237, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* Main Dashboard Layout */
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      width: 270px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-card);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      padding: 24px 16px;
+      transition: var(--transition);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px 24px;
+      border-bottom: 1px solid var(--border-card);
+      margin-bottom: 16px;
+      text-decoration: none;
+    }
+    .brand-logo .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 12px var(--amber);
+    }
+    .brand-logo h1 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--text-main);
+    }
+    .brand-logo h1 span {
+      color: var(--amber);
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 4px;
+    }
+    .nav-menu::-webkit-scrollbar {
+      width: 4px;
+    }
+    .nav-menu::-webkit-scrollbar-thumb {
+      background: var(--border-card);
+      border-radius: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .nav-item i {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+    .nav-item:hover {
+      color: var(--text-main);
+      background: rgba(139, 92, 246, 0.1);
+    }
+    .nav-item.active {
+      color: #FFFFFF;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      box-shadow: 0 8px 20px -6px var(--primary-glow);
+    }
+
+    /* MAIN CONTENT WRAPPER */
+    .main-content {
+      margin-left: 270px;
+      width: calc(100% - 270px);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
+    /* TOP NAVIGATION BAR */
+    .top-bar {
+      height: 76px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      padding: 10px 18px;
+      border-radius: var(--radius-lg);
+      width: 380px;
+      transition: var(--transition);
+    }
+    .search-box:focus-within {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+    .search-box i {
+      color: var(--text-muted);
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-size: 14px;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .top-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition);
+    }
+    .icon-btn:hover {
+      background: var(--primary-light);
+      color: #FFF;
+      transform: translateY(-2px);
+    }
+    .icon-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--rose);
+      color: #FFF;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-profile-menu {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 12px 6px 6px;
+      border-radius: 30px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    .user-profile-menu:hover {
+      border-color: var(--primary-light);
+    }
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, var(--primary), var(--amber));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #FFF;
+    }
+    .user-info-text {
+      display: flex;
+      flex-direction: column;
+    }
+    .user-name {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .user-role {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* CONTENT BODY & SECTIONS */
+    .dashboard-body {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* SECTION HEADER STYLE */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title i {
+      color: var(--primary-light);
+    }
+    .view-all-btn {
+      color: var(--primary-light);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+    .view-all-btn:hover {
+      color: var(--amber);
+      transform: translateX(3px);
+    }
+
+    /* WELCOME HERO SECTION */
+    .welcome-hero {
+      background: linear-gradient(135deg, rgba(109, 40, 217, 0.9) 0%, rgba(79, 70, 229, 0.85) 100%),
+                  url('../assets/music_fest.png') center/cover;
+      background-blend-mode: overlay;
+      border-radius: var(--radius-xl);
+      padding: 38px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 20px 40px -15px var(--primary-glow);
+      position: relative;
+      overflow: hidden;
+      color: #FFF;
+    }
+    .welcome-content h2 {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .welcome-content p {
+      margin-top: 8px;
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.85);
+      max-width: 520px;
+    }
+    .welcome-actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+    }
+    .btn-hero {
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+    .btn-hero:hover {
+      transform: translateY(-2px);
+      background: var(--amber);
+      color: #000;
+    }
+
+    /* STATS GRID (4 CARDS) */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+      transition: var(--transition);
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary-light);
+      box-shadow: 0 12px 24px -10px var(--primary-glow);
+    }
+    .stat-info .stat-val {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .stat-info .stat-label {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stat-icon-wrap {
+      width: 54px;
+      height: 54px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .icon-purple { background: rgba(139, 92, 246, 0.15); color: var(--primary-light); }
+    .icon-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .icon-rose { background: rgba(244, 63, 94, 0.15); color: var(--rose); }
+    .icon-cyan { background: rgba(6, 182, 212, 0.15); color: var(--cyan); }
+
+    /* RECOMMENDED EVENTS GRID */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .event-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+    .event-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary-light);
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,0.4);
+    }
+    .event-img-wrap {
+      position: relative;
+      height: 180px;
+      overflow: hidden;
+    }
+    .event-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .event-card:hover .event-img {
+      transform: scale(1.06);
+    }
+    .event-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(9, 8, 14, 0.75);
+      backdrop-filter: blur(8px);
+      color: #FFF;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .wishlist-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(9, 8, 14, 0.65);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .wishlist-btn:hover, .wishlist-btn.active {
+      color: var(--rose);
+      background: #FFF;
+    }
+
+    .event-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 12px;
+    }
+    .event-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .event-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .event-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .event-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .event-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--amber);
+    }
+    .event-price span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-sm {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #FFF;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px var(--primary-glow);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-card);
+      color: var(--text-main);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary-light);
+      color: var(--primary-light);
+    }
+
+    /* UPCOMING BOOKINGS */
+    .bookings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .booking-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      transition: var(--transition);
+    }
+    .booking-card:hover {
+      border-color: var(--primary-light);
+    }
+    .booking-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .booking-thumb {
+      width: 90px;
+      height: 90px;
+      border-radius: var(--radius-md);
+      object-fit: cover;
+    }
+    .booking-info h4 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .booking-info p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .booking-pills {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* MY TICKETS PASS CARDS */
+    .tickets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .ticket-card {
+      background: linear-gradient(135deg, rgba(26, 22, 38, 0.95) 0%, rgba(14, 12, 22, 0.98) 100%);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .ticket-card-info h4 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFF;
+    }
+    .ticket-card-info p {
+      font-size: 12.5px;
+      color: #94A3B8;
+      margin-top: 4px;
+    }
+    .ticket-qr {
+      background: #FFF;
+      padding: 8px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* GRID SPLIT (CALENDAR & WISHLIST) */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    /* CALENDAR CARD */
+    .calendar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .cal-day-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+    }
+    .cal-day {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.03);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    .cal-day:hover {
+      background: var(--primary-light);
+      color: #FFF;
+    }
+    .cal-day.today {
+      border: 1px solid var(--amber);
+      color: var(--amber);
+    }
+    .cal-day.has-event::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--primary-light);
+    }
+
+    /* RECENT ACTIVITY TIMELINE */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .activity-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* CATEGORIES GRID */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 12px;
+    }
+    .category-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+    .category-chip:hover, .category-chip.active {
+      border-color: var(--primary-light);
+      background: rgba(139, 92, 246, 0.15);
+      transform: translateY(-3px);
+    }
+    .category-chip i {
+      font-size: 20px;
+      color: var(--primary-light);
+    }
+    .category-chip span {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* ACTIVE COUPONS GRID */
+    .coupons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .coupon-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(109, 40, 217, 0.15) 100%);
+      border: 1px dashed var(--amber);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .coupon-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--amber);
+      letter-spacing: 0.1em;
+    }
+
+    /* SPENDING SUMMARY CHARTS */
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .chart-filter-btn {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-card);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .chart-filter-btn.active {
+      background: var(--primary-light);
+      color: #FFF;
+      border-color: var(--primary-light);
+    }
+
+    /* FOOTER */
+    .dashboard-footer {
+      border-top: 1px solid var(--border-card);
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--bg-sidebar);
+    }
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .footer-links a:hover {
+      color: var(--primary-light);
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-box {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-xl);
+      max-width: 500px;
+      width: 100%;
+      padding: 32px;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+    }
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* Responsive Breakdown */
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .events-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col-grid { grid-template-columns: 1fr; }
+      .categories-grid { grid-template-columns: repeat(4, 1fr); }
+      .coupons-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+      .events-grid, .tickets-grid, .coupons-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .categories-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- LEFT SIDEBAR MENU -->
+    <aside class="sidebar" id="sidebar">
+      <a href="user-dashboard.html" class="brand-logo">
+        <span class="dot"></span>
+        <h1>EVOR<span>I</span>A</h1>
+      </a>
+      <nav class="nav-menu">
+        <a href="user-dashboard.html" class="nav-item active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="discover-events.html" class="nav-item"><i class="fa-solid fa-compass"></i> Discover Events</a>
+        <a href="my-bookings.html" class="nav-item"><i class="fa-solid fa-ticket-simple"></i> My Bookings</a>
+        <a href="wishlist.html" class="nav-item"><i class="fa-solid fa-heart"></i> Wishlist</a>
+        <a href="profile.html" class="nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+        <a href="coupons.html" class="nav-item"><i class="fa-solid fa-ticket"></i> Coupons</a>
+        <a href="notifications.html" class="nav-item"><i class="fa-solid fa-bell"></i> Notifications</a>
+        <a href="reviews.html" class="nav-item"><i class="fa-solid fa-star"></i> Reviews</a>
+        <a href="../common/homepage.html" class="nav-item" style="margin-top:auto; color:var(--rose);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- TOP NAVIGATION BAR -->
+      <header class="top-bar">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" style="display:none;">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" placeholder="Search events, venues, categories...">
+        </div>
+
+        <div class="top-right-actions">
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+            <i class="fa-solid fa-moon" id="themeIcon"></i>
+          </button>
+          <a href="notifications.html" class="icon-btn" title="Notifications">
+            <i class="fa-solid fa-bell"></i>
+            <span class="icon-badge">3</span>
+          </a>
+          <div class="user-profile-menu" onclick="window.location.href='profile.html'" title="User Profile">
+
+          <!-- Messages Icon -->
+            <i class="fa-solid fa-comments"></i>
+            <span class="icon-badge">2</span>
+          </a>
+
+          <!-- User Profile Dropdown -->
+            <div class="user-avatar">GV</div>
+            <div class="user-info-text">
+              <span class="user-name">Girisha Varshini J</span>
+              <span class="user-role">VIP Member</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" style="font-size:12px; color:var(--text-muted);"></i>
+          </a>
+        </div>
+      </header>
+
+      <!-- DASHBOARD BODY CONTENT -->
+      <div class="dashboard-body">
+
+        <!-- WELCOME HERO BANNER -->
+        <section class="welcome-hero">
+          <div class="welcome-content">
+            <h2>Welcome back, Girisha! 👋</h2>
+            <p>Discover exciting music concerts, tech summits, and cultural festivals happening near you today.</p>
+            <div class="welcome-actions">
+              <a href="discover-events.html" class="btn-hero" id="browseEventsBtn">
+                <i class="fa-solid fa-compass"></i> Browse Events
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- DASHBOARD STATISTICS (4 SUMMARY CARDS) -->
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-info">
+              <div class="stat-val" id="statUpcoming">4</div>
+              <div class="stat-label">Upcoming Events</div>
+            </div>
+            <div class="stat-icon-wrap icon-purple">
+              <i class="fa-solid fa-calendar-days"></i>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-info">
+              <div class="stat-val" id="statTickets">12</div>
+              <div class="stat-label">Tickets Owned</div>
+            </div>
+            <div class="stat-icon-wrap icon-amber">
+              <i class="fa-solid fa-ticket-simple"></i>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-info">
+              <div class="stat-val" id="statWishlist">8</div>
+              <div class="stat-label">Saved Wishlist</div>
+            </div>
+            <div class="stat-icon-wrap icon-rose">
+              <i class="fa-solid fa-heart"></i>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-info">
+              <div class="stat-val" id="statPoints">2,450</div>
+              <div class="stat-label">Reward Points</div>
+            </div>
+            <div class="stat-icon-wrap icon-cyan">
+              <i class="fa-solid fa-gift"></i>
+            </div>
+          </div>
+        </section>
+
+        <!-- FAVORITE CATEGORIES -->
+        <section>
+          <div class="section-header">
+            <h3 class="section-title"><i class="fa-solid fa-layer-group"></i> Favorite Categories</h3>
+          </div>
+          <div class="categories-grid" id="categoryChips">
+            <div class="category-chip active" data-cat="All"><i class="fa-solid fa-globe"></i><span>All</span></div>
+            <div class="category-chip" data-cat="Music"><i class="fa-solid fa-music"></i><span>Music</span></div>
+            <div class="category-chip" data-cat="Workshops"><i class="fa-solid fa-palette"></i><span>Workshops</span></div>
+            <div class="category-chip" data-cat="Sports"><i class="fa-solid fa-futbol"></i><span>Sports</span></div>
+            <div class="category-chip" data-cat="Conference"><i class="fa-solid fa-laptop-code"></i><span>Conference</span></div>
+            <div class="category-chip" data-cat="Cultural"><i class="fa-solid fa-masks-theater"></i><span>Cultural</span></div>
+            <div class="category-chip" data-cat="Food"><i class="fa-solid fa-utensils"></i><span>Food</span></div>
+            <div class="category-chip" data-cat="Networking"><i class="fa-solid fa-handshake"></i><span>Networking</span></div>
+          </div>
+        </section>
+
+        <!-- RECOMMENDED EVENTS GRID -->
+        <section>
+          <div class="section-header">
+            <h3 class="section-title"><i class="fa-solid fa-fire"></i> Recommended Events</h3>
+            <a href="discover-events.html" class="view-all-btn">View All <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="events-grid" id="recommendedEventsGrid">
+            <!-- Event Card 1 -->
+            <div class="event-card">
+              <div class="event-img-wrap">
+                <img src="../assets/music_fest.png" alt="Neon Symphony Night" class="event-img">
+                <span class="event-badge">Music</span>
+                <button type="button" class="wishlist-btn" title="Add to Wishlist"><i class="fa-solid fa-heart"></i></button>
+              </div>
+              <div class="event-body">
+                <h4 class="event-title">Neon Symphony Electronic Night</h4>
+                <div class="event-meta">
+                  <div class="event-meta-item"><i class="fa-solid fa-calendar"></i> Oct 15, 2026 • 08:00 PM</div>
+                  <div class="event-meta-item"><i class="fa-solid fa-location-dot"></i> Cyber Arena, Metro City</div>
+                  <div class="event-meta-item"><i class="fa-solid fa-user-tie"></i> Hosted by Pulse Events</div>
+                </div>
+                <div class="event-footer">
+                  <div class="event-price">₹89 <span>/ seat</span></div>
+                  <div class="btn-group">
+                    <button type="button" class="btn-sm btn-outline btn-details">Details</button>
+                    <button type="button" class="btn-sm btn-primary btn-book">Book Now</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Event Card 2 -->
+            <div class="event-card">
+              <div class="event-img-wrap">
+                <img src="../assets/tech_conf.png" alt="AI & Web3 Summit 2026" class="event-img">
+                <span class="event-badge">Conference</span>
+                <button type="button" class="wishlist-btn active" title="Add to Wishlist"><i class="fa-solid fa-heart"></i></button>
+              </div>
+              <div class="event-body">
+                <h4 class="event-title">Global AI & Web3 Innovators Summit</h4>
+                <div class="event-meta">
+                  <div class="event-meta-item"><i class="fa-solid fa-calendar"></i> Nov 02, 2026 • 09:30 AM</div>
+                  <div class="event-meta-item"><i class="fa-solid fa-location-dot"></i> Silicon Tech Convention Center</div>
+                  <div class="event-meta-item"><i class="fa-solid fa-user-tie"></i> Hosted by TechVerse</div>
+                </div>
+                <div class="event-footer">
+                  <div class="event-price">₹149 <span>/ pass</span></div>
+                  <div class="btn-group">
+                    <button type="button" class="btn-sm btn-outline btn-details">Details</button>
+                    <button type="button" class="btn-sm btn-primary btn-book">Book Now</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Event Card 3 -->
+            <div class="event-card">
+              <div class="event-img-wrap">
+                <img src="../assets/food_fest.png" alt="VIP Culinary Gala" class="event-img">
+                <span class="event-badge">Food</span>
+                <button type="button" class="wishlist-btn" title="Add to Wishlist"><i class="fa-solid fa-heart"></i></button>
+              </div>
+              <div class="event-body">
+                <h4 class="event-title">International Culinary & Wine Tasting</h4>
+                <div class="event-meta">
+                  <div class="event-meta-item"><i class="fa-solid fa-calendar"></i> Nov 20, 2026 • 06:00 PM</div>
+                  <div class="event-meta-item"><i class="fa-solid fa-location-dot"></i> Grand Palais Ballroom</div>
+                  <div class="event-meta-item"><i class="fa-solid fa-user-tie"></i> Hosted by Gourmet Guild</div>
+                </div>
+                <div class="event-footer">
+                  <div class="event-price">₹120 <span>/ ticket</span></div>
+                  <div class="btn-group">
+                    <button type="button" class="btn-sm btn-outline btn-details">Details</button>
+                    <button type="button" class="btn-sm btn-primary btn-book">Book Now</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- UPCOMING BOOKINGS -->
+        <section>
+          <div class="section-header">
+            <h3 class="section-title"><i class="fa-solid fa-ticket-simple"></i> Upcoming Bookings</h3>
+            <a href="my-bookings.html" class="view-all-btn">View All Bookings <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="bookings-list">
+            <div class="booking-card">
+              <div class="booking-left">
+                <img src="../assets/music_fest.png" alt="Booking Event" class="booking-thumb">
+                <div class="booking-info">
+                  <h4>Neon Symphony Electronic Night</h4>
+                  <p><i class="fa-solid fa-calendar"></i> Oct 15, 2026 • 08:00 PM | Cyber Arena</p>
+                  <div class="booking-pills">
+                    <span class="status-badge"><i class="fa-solid fa-circle-check"></i> Confirmed</span>
+                    <span style="font-size:12px; color:var(--text-muted);">2 VIP Tickets</span>
+                  </div>
+                </div>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn-sm btn-outline view-ticket-btn"><i class="fa-solid fa-qrcode"></i> View Ticket</button>
+                <button type="button" class="btn-sm btn-primary download-ticket-btn"><i class="fa-solid fa-download"></i> Download</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MY TICKETS SECTION -->
+        <section>
+          <div class="section-header">
+            <h3 class="section-title"><i class="fa-solid fa-qrcode"></i> My Digital Tickets</h3>
+          </div>
+          <div class="tickets-grid">
+            <div class="ticket-card">
+              <div class="ticket-card-info">
+                <h4>Neon Symphony Pass</h4>
+                <p>Booking ID: #EV-9042-X</p>
+                <p>Seat: VIP A-14 &bull; Entry: 07:30 PM</p>
+                <button type="button" class="btn-sm btn-primary view-ticket-btn" style="margin-top:14px;">Show Full Ticket</button>
+              </div>
+              <div class="ticket-qr">
+                <svg width="80" height="80" viewBox="0 0 100 100" fill="currentColor">
+                  <rect x="0" y="0" width="30" height="30" rx="4"/>
+                  <rect x="5" y="5" width="20" height="20" fill="#FFF" rx="2"/>
+                  <rect x="9" y="9" width="12" height="12"/>
+                  <rect x="70" y="0" width="30" height="30" rx="4"/>
+                  <rect x="75" y="5" width="20" height="20" fill="#FFF" rx="2"/>
+                  <rect x="79" y="9" width="12" height="12"/>
+                  <rect x="0" y="70" width="30" height="30" rx="4"/>
+                  <rect x="5" y="75" width="20" height="20" fill="#FFF" rx="2"/>
+                  <rect x="9" y="79" width="12" height="12"/>
+                  <rect x="36" y="4" width="8" height="8"/>
+                  <rect x="48" y="12" width="12" height="8"/>
+                  <rect x="36" y="44" width="16" height="8"/>
+                  <rect x="60" y="72" width="8" height="16"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="ticket-card">
+              <div class="ticket-card-info">
+                <h4>AI Summit Pass</h4>
+                <p>Booking ID: #EV-7721-B</p>
+                <p>Seat: General B-08 &bull; Entry: 09:00 AM</p>
+                <button type="button" class="btn-sm btn-primary view-ticket-btn" style="margin-top:14px;">Show Full Ticket</button>
+              </div>
+              <div class="ticket-qr">
+                <svg width="80" height="80" viewBox="0 0 100 100" fill="currentColor">
+                  <rect x="0" y="0" width="30" height="30" rx="4"/>
+                  <rect x="5" y="5" width="20" height="20" fill="#FFF" rx="2"/>
+                  <rect x="9" y="9" width="12" height="12"/>
+                  <rect x="70" y="0" width="30" height="30" rx="4"/>
+                  <rect x="75" y="5" width="20" height="20" fill="#FFF" rx="2"/>
+                  <rect x="79" y="9" width="12" height="12"/>
+                  <rect x="0" y="70" width="30" height="30" rx="4"/>
+                  <rect x="5" y="75" width="20" height="20" fill="#FFF" rx="2"/>
+                  <rect x="9" y="79" width="12" height="12"/>
+                  <rect x="44" y="60" width="12" height="12"/>
+                  <rect x="76" y="84" width="20" height="8"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+               <!-- TWO COLUMN GRID: EVENT CALENDAR & SELECTED DATE EVENTS SIDE PANEL -->
+        <div class="two-col-grid" style="grid-template-columns: 1fr 1.1fr;">
+          <!-- EVENT CALENDAR -->
+          <div class="calendar-card">
+            <div class="calendar-header">
+              <h3 class="section-title"><i class="fa-solid fa-calendar"></i> Event Calendar</h3>
+              <span style="font-size:12px; font-weight:700; color:var(--amber);" id="calCurrentMonth">Oct / Nov 2026</span>
+            </div>
+            <div class="calendar-grid" id="dashboardCalendarGrid">
+              <div class="cal-day-label">S</div><div class="cal-day-label">M</div><div class="cal-day-label">T</div><div class="cal-day-label">W</div><div class="cal-day-label">T</div><div class="cal-day-label">F</div><div class="cal-day-label">S</div>
+              <div class="cal-day" data-day="28">28</div><div class="cal-day" data-day="29">29</div><div class="cal-day" data-day="30">30</div><div class="cal-day" data-day="1">1</div><div class="cal-day" data-day="2" data-event-date="2026-11-02">2</div><div class="cal-day" data-day="3">3</div><div class="cal-day" data-day="4">4</div>
+              <div class="cal-day" data-day="5">5</div><div class="cal-day" data-day="6">6</div><div class="cal-day" data-day="7">7</div><div class="cal-day" data-day="8">8</div><div class="cal-day" data-day="9">9</div><div class="cal-day" data-day="10">10</div><div class="cal-day" data-day="11">11</div>
+              <div class="cal-day" data-day="12">12</div><div class="cal-day" data-day="13">13</div><div class="cal-day" data-day="14">14</div><div class="cal-day has-event today active" data-day="15" data-event-date="2026-10-15">15</div><div class="cal-day" data-day="16">16</div><div class="cal-day" data-day="17">17</div><div class="cal-day" data-day="18">18</div>
+              <div class="cal-day" data-day="19">19</div><div class="cal-day has-event" data-day="20" data-event-date="2026-11-20">20</div><div class="cal-day" data-day="21">21</div><div class="cal-day" data-day="22">22</div><div class="cal-day" data-day="23">23</div><div class="cal-day" data-day="24">24</div><div class="cal-day" data-day="25">25</div>
+            </div>
+          </div>
+
+          <!-- SIDE PANEL: EVENTS ON SELECTED DATE WITH BOOK BUTTON -->
+          <div class="calendar-card" id="calEventsPanel">
+            <div class="calendar-header">
+              <h3 class="section-title" id="calSelectedDateTitle"><i class="fa-solid fa-calendar-day" style="color:var(--amber);"></i> Events on Selected Date</h3>
+            </div>
+            <div id="calEventsList" style="display:flex; flex-direction:column; gap:16px;">
+              <!-- Rendered dynamically on clicking calendar day -->
+            </div>
+          </div>
+        </div>
+
+        <!-- THREE COLUMN / SPLIT GRID: RECENT ACTIVITY TIMELINE & QUICK ACTIONS -->
+        <div class="two-col-grid" style="margin-top: 24px;">
+          <!-- RECENT ACTIVITY TIMELINE -->
+          <div class="calendar-card">
+            <div class="calendar-header">
+              <h3 class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</h3>
+            </div>
+            <div class="activity-list">
+              <div class="activity-item">
+                <div class="activity-icon icon-purple"><i class="fa-solid fa-ticket"></i></div>
+                <div>
+                  <div style="font-size:14px; font-weight:700;">Ticket Booked</div>
+                  <div style="font-size:12px; color:var(--text-muted);">Neon Symphony Electronic Night • 2h ago</div>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-icon icon-amber"><i class="fa-solid fa-tag"></i></div>
+                <div>
+                  <div style="font-size:14px; font-weight:700;">Coupon Applied</div>
+                  <div style="font-size:12px; color:var(--text-muted);">Saved 20% with code EVORIA20 • 1d ago</div>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-icon icon-rose"><i class="fa-solid fa-star"></i></div>
+                <div>
+                  <div style="font-size:14px; font-weight:700;">Review Submitted</div>
+                  <div style="font-size:12px; color:var(--text-muted);">Rated 5 stars for Jazz Night • 3d ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVE COUPONS -->
+        <section style="margin-top: 24px;">
+          <div class="section-header">
+            <h3 class="section-title"><i class="fa-solid fa-tag"></i> Active Coupons & Rewards</h3>
+            <a href="coupons.html" class="view-all-btn">All Coupons <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="coupons-grid">
+            <div class="coupon-card">
+              <div class="coupon-code">EVORIA25</div>
+              <div style="font-size:14px; font-weight:700;">25% OFF Music Events</div>
+              <div style="font-size:12px; color:var(--text-muted);">Valid until Oct 31, 2026</div>
+              <button type="button" class="btn-sm btn-primary apply-coupon-btn">Apply Coupon</button>
+            </div>
+
+            <div class="coupon-card">
+              <div class="coupon-code">TECHVIP</div>
+              <div style="font-size:14px; font-weight:700;">₹30 OFF Tech Summit</div>
+              <div style="font-size:12px; color:var(--text-muted);">Valid until Nov 15, 2026</div>
+              <button type="button" class="btn-sm btn-primary apply-coupon-btn">Apply Coupon</button>
+            </div>
+
+            <div class="coupon-card">
+              <div class="coupon-code">EARLYBIRD</div>
+              <div style="font-size:14px; font-weight:700;">15% OFF Any Booking</div>
+              <div style="font-size:12px; color:var(--text-muted);">Valid until Dec 01, 2026</div>
+              <button type="button" class="btn-sm btn-primary apply-coupon-btn">Apply Coupon</button>
+            </div>
+          </div>
+        </section>
+
+
+
+        <!-- PROFILE SNAPSHOT & QUICK ACTIONS -->
+        <div class="two-col-grid">
+          <!-- PROFILE SNAPSHOT -->
+          <div class="calendar-card">
+            <div class="calendar-header">
+              <h3 class="section-title"><i class="fa-solid fa-id-card"></i> Profile Snapshot</h3>
+            </div>
+            <div style="display:flex; gap:16px; align-items:center; margin-bottom:16px;">
+              <div class="user-avatar" style="width:60px; height:60px; font-size:20px;">GV</div>
+              <div>
+                <h4 style="font-size:18px; font-weight:700;">Girisha Varshini J</h4>
+                <p style="font-size:13px; color:var(--text-muted);">girisha@evoria.com • +91 98765 43210</p>
+                <span class="status-badge" style="display:inline-block; margin-top:6px;">⭐ VIP Gold Member</span>
+              </div>
+            </div>
+            <div class="btn-group">
+            </div>
+          </div>
+
+          <!-- QUICK ACTIONS -->
+          <div class="calendar-card">
+            <div class="calendar-header">
+              <h3 class="section-title"><i class="fa-solid fa-bolt"></i> Quick Actions</h3>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;">
+              <a href="discover-events.html" class="btn-sm btn-primary" style="text-decoration:none; text-align:center;"><i class="fa-solid fa-compass"></i> Browse Events</a>
+              <a href="wishlist.html" class="btn-sm btn-outline" style="text-decoration:none; text-align:center;"><i class="fa-solid fa-heart"></i> Wishlist</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FOOTER -->
+      <footer class="dashboard-footer">
+        <div>© 2026 Evoria Event Management System</div>
+        <div class="footer-links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Contact Support</a>
+        </div>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- INTERACTIVE TICKET MODAL -->
+  <div class="modal-overlay" id="ticketModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="modalCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+      <h3 style="font-size:22px; font-weight:800; margin-bottom:12px;">Digital VIP Entry Ticket</h3>
+      <div style="background:var(--bg-main); padding:20px; border-radius:16px; border:1px solid var(--border-card); text-align:center;">
+        <h4 style="font-size:18px; color:var(--amber);">Neon Symphony Electronic Night</h4>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">Booking ID: #EV-9042-X • Seat: VIP A-14</p>
+        <div style="margin:20px 0; display:flex; justify-content:center;">
+          <svg width="150" height="150" viewBox="0 0 100 100" fill="var(--text-main)">
+            <rect x="0" y="0" width="30" height="30" rx="4"/>
+            <rect x="5" y="5" width="20" height="20" fill="var(--bg-main)" rx="2"/>
+            <rect x="9" y="9" width="12" height="12"/>
+            <rect x="70" y="0" width="30" height="30" rx="4"/>
+            <rect x="75" y="5" width="20" height="20" fill="var(--bg-main)" rx="2"/>
+            <rect x="79" y="9" width="12" height="12"/>
+            <rect x="0" y="70" width="30" height="30" rx="4"/>
+            <rect x="5" y="75" width="20" height="20" fill="var(--bg-main)" rx="2"/>
+            <rect x="9" y="79" width="12" height="12"/>
+            <rect x="36" y="4" width="8" height="8"/>
+            <rect x="48" y="12" width="12" height="8"/>
+            <rect x="36" y="44" width="16" height="8"/>
+            <rect x="60" y="72" width="8" height="16"/>
+          </svg>
+        </div>
+        <button type="button" class="btn-sm btn-primary" style="width:100%;"><i class="fa-solid fa-download"></i> Save Ticket PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="user-dashboard.js" defer></script>
+</body>
+</html>
