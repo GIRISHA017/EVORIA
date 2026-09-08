@@ -1,4 +1,10 @@
 {
+  "name": "evoria",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "echo 'Build step for Render'",
+    "start": "echo 'Spring Boot backend uses Docker runtime'"
+  },
   "dependencies": {
     "axios": "^1.18.1",
     "bootstrap": "^5.3.8",
