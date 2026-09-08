@@ -4,10 +4,16 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>evoria</title>
+    <meta http-equiv="refresh" content="0; url=src/auth/login.html" />
+    <title>EVORIA — Portal</title>
+    <script>
+      window.location.replace("src/auth/login.html");
+    </script>
   </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+  <body style="margin: 0; background: #0B0A12; color: #FFF; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;">
+    <div style="text-align: center;">
+      <h2 style="color: #F59E0B;">Redirecting to EVORIA Portal...</h2>
+      <p style="color: #94A3B8;">If you are not redirected automatically, <a href="src/auth/login.html" style="color: #8B5CF6;">click here to login</a>.</p>
+    </div>
   </body>
 </html>

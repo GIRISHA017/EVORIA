@@ -1,9 +1,31 @@
 services:
+  # ==========================================
+  # 1. Backend: Spring Boot Web Service (Docker)
+  # ==========================================
   - type: web
     name: evoria-backend
     env: docker
     dockerfilePath: ./Dockerfile
     plan: free
+    healthCheckPath: /events
     envVars:
       - key: PORT
         value: 8080
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        value: RXZvcmlhQXBwbGljYXRpb25TZWNyZXRLZXlGb3JKV1QyMDI2U2VjdXJlS2V5MTIz
+
+  # ==========================================
+  # 2. Frontend: Static Site (Vite / HTML)
+  # ==========================================
+  - type: web
+    name: evoria-frontend
+    env: static
+    rootDir: EVORIA
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist

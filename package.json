@@ -1,14 +1,9 @@
 {
-  "name": "evoria",
+  "name": "evoria-root",
   "version": "1.0.0",
+  "private": true,
   "scripts": {
-    "build": "echo 'Build step for Render'",
-    "start": "echo 'Spring Boot backend uses Docker runtime'"
-  },
-  "dependencies": {
-    "axios": "^1.18.1",
-    "bootstrap": "^5.3.8",
-    "react-icons": "^5.7.0",
-    "react-router-dom": "^7.18.1"
+    "build": "cd EVORIA && npm install && npm run build",
+    "start": "cd EVORIA && npm run preview"
   }
 }

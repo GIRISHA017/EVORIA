@@ -9,15 +9,16 @@ COPY src ./src
 # Build the Spring Boot JAR
 RUN mvn clean package -DskipTests
 
-# Stage 2: Lightweight runtime
-FROM eclipse-temurin:21-jre-alpine
+# Stage 2: Production runtime with Temurin 21 JRE
+FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
-# Copy the built jar
+# Copy the built jar from build stage
 COPY --from=build /app/target/*.jar app.jar
 
-# Render assigns a dynamic port via $PORT (defaults to 8080)
+# Render assigns a dynamic port via $PORT
+ENV PORT=8080
 EXPOSE 8080
 
-# Launch the application
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Launch Spring Boot with dynamic port binding for Render
+ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]
